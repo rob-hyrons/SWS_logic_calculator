@@ -3254,7 +3254,11 @@ function drawChainGraphic(motorTeeth, barrelTeeth, pitch, sprocketDia, plateWhee
 
             if (shape === 'octagonal') {
                 const Do = outerDia; const Di = Do - 2 * wallThick;
-                inertiaI = ((11 + 8 * Math.sqrt(2)) / 192) * (Math.pow(Do, 4) - Math.pow(Di, 4));
+                // Correct formula for regular octagon across-flats: ((4 * sqrt(2) - 5) / 12) ≈ 0.0547378
+                // An empirical seam-factor of 0.90 to 0.95 accounts for roll-formed lock-seam flexibility
+                const seamFactor = 0.92; 
+                inertiaI = ((4 * Math.sqrt(2) - 5) / 12) * (Math.pow(Do, 4) - Math.pow(Di, 4)) * seamFactor;
+                
                 const outerArea = 2 * (Math.sqrt(2) - 1) * Math.pow(Do, 2);
                 const innerArea = 2 * (Math.sqrt(2) - 1) * Math.pow(Di, 2);
                 const hollowArea_mm2 = outerArea - innerArea;
