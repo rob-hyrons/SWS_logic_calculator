@@ -1,0 +1,271 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f4f9; color: #333; display: flex; justify-content: center;
+    align-items: flex-start; min-height: 100vh; margin: 0; padding: 2em;
+}
+#logo-image {
+    position: absolute; top: 2em; right: 2em; width: 10vw; max-width: 150px; height: auto; z-index: 10;
+}
+/* INCREASED MAX WIDTH TO 1400px */
+.container {
+    background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 100%; max-width: 1400px; display: flex; flex-direction: row; align-items: stretch;
+}
+.content-area {
+    padding: 2em; flex-grow: 1; border-left: 1px solid #dee2e6;
+}
+h1 { color: #1a1a1a; margin-bottom: 0.5em; }
+.header-controls {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; border-bottom: 1px solid #eee; padding-bottom: 1em;
+}
+.form-group { margin-bottom: 1.5em; }
+.form-row { display: flex; gap: 1.5em; }
+.form-col { flex: 1; }
+label { display: block; margin-bottom: 0.5em; font-weight: 600; }
+input[type="number"], input[type="file"], select, input[type="checkbox"], input[type="text"] {
+    width: 100%; padding: 0.8em; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;
+}
+input[type="checkbox"] { width: auto; }
+input[type="file"] { padding: 0.5em; }
+.radio-group label { display: inline-block; margin-right: 15px; font-weight: 500;}
+.radio-group input[type="radio"] { margin-right: 5px; }
+.results {
+    margin-top: 1.5em; background-color: #f8f9fa; padding: 1.5em; border-radius: 6px; border-left: 5px solid #007bff;
+}
+.results h3 { margin-top: 0; color: #0056b3; }
+.results h4 { margin-top: 1em; margin-bottom: 0.5em; color: #495057;}
+.results p { font-size: 1.1em; margin: 0.5em 0; line-height: 1.5; }
+.results span { font-weight: bold; color: #1a1a1a; }
+#import-status { margin-top: 0.5em; font-style: italic; color: #555; }
+
+.tabs {
+    display: flex; flex-direction: column; background-color: #f1f3f5; flex-shrink: 0; width: 55px;
+    border-top-left-radius: 8px; border-bottom-left-radius: 8px;
+}
+.tab-button {
+    height: 120px; padding: 0.5em; border: none; cursor: pointer; font-size: 1em; font-weight: 600; color: #555;
+    border-left: 5px solid transparent; transition: all 0.2s ease-in-out; writing-mode: vertical-rl;
+    transform: rotate(180deg); text-align: center;
+}
+.tab-button:hover { filter: brightness(75%); }
+.tab-button.active { font-weight: 700; color: #000; border-left-color: #0d6efd; }
+.tab-button:nth-child(1) { background-color: #e3f2fd; }
+.tab-button:nth-child(2) { background-color: #e8f5e9; }
+.tab-button:nth-child(3) { background-color: #fff3e0; }
+.tab-button:nth-child(4) { background-color: #fce4ec; }
+.tab-button:nth-child(5) { background-color: #ede7f6; }
+.tab-button:nth-child(6) { background-color: #e0f7fa; }
+.tab-button:nth-child(7) { background-color: #fff8e1; }
+.tab-button:nth-child(8) { background-color: #e9ecef; }
+.tab-button.sloping-tab { background-color: #ffebee; }
+.tab-button.sloping-tab.active { background-color: #ffcdd2; border-left-color: #d32f2f; }
+
+.tab-button.active:nth-child(1) { background-color: #cce5ff; }
+.tab-button.active:nth-child(2) { background-color: #d1e7dd; }
+.tab-button.active:nth-child(3) { background-color: #ffe5b4; }
+.tab-button.active:nth-child(4) { background-color: #f8d7da; }
+.tab-button.active:nth-child(5) { background-color: #dcd0ff; }
+.tab-button.active:nth-child(6) { background-color: #b2ebf2; }
+.tab-button.active:nth-child(7) { background-color: #ffecb3; }
+.tab-button.active:nth-child(8) { background-color: #ced4da; }
+
+.tab-pane { display: block; }
+.tab-pane:not(.active) { display: none; }
+.tab-pane.active { display: block; padding-bottom: 2em; }
+.warning-text, p .warning-text, span.warning-text { color: #d93025 !important; font-weight: bold; }
+
+.width-validation-warning {
+    color: #d93025; font-weight: 500; font-size: 0.9em; margin-top: 0.5em; display: none;
+}
+
+#recommendation-box {
+    display: none; margin-top: 1em; padding: 1em; background-color: #fffbe6;
+    border: 1px solid #ffe58f; border-radius: 4px; color: #d46b08; font-weight: bold;
+}
+
+/* Updated Graphic Containers to be Full Width on Inputs Page */
+.graph-container { margin-top: 1.5em; width: 100%; }
+
+/* Specific override for the main shutter graphics to allow full width */
+#shutter-graphic-container, #width-graphic-container {
+    width: 100%; 
+    max-width: 100%; /* Removing the 450px restriction */
+    margin-left: auto; margin-right: auto;
+    border: 1px solid #e9ecef; border-radius: 4px; background-color: #f8f9fa;
+    overflow: hidden; /* Contains the SVG */
+}
+
+/* Other smaller graphs can stay restrained */
+#axle-cross-section-container, #torque-graph-container, #deflection-graphic-container {
+    width: 100%; max-width: 900px; margin-left: 0; margin-right: auto;
+}
+#endplate-graphic-container, #chain-graphic-container {
+    min-width: 450px; max-width: 550px; margin-left: auto; margin-right: auto;
+}
+
+.calculation-explainer {
+    margin-top: 2em; padding: 1em; background-color: #e9ecef; border: 1px solid #ced4da;
+    border-radius: 6px; font-family: monospace; font-size: 0.9em; line-height: 1.6;
+}
+
+/* SVG Styles */
+.beam-path { stroke: #adb5bd; stroke-width: 2; fill: none; }
+.deflected-path { stroke: #007bff; stroke-width: 4; fill: none; }
+.deflected-path.warning { stroke: #d93025; }
+.graph-text { font-family: sans-serif; font-size: 12px; fill: #343a40; text-anchor: middle; }
+.axis-line { stroke: #ced4da; stroke-width: 1; }
+.torque-bar { fill: #007bff; transition: all 0.2s ease-out; }
+.torque-bar:hover { fill: #0056b3; }
+.graph-data-label { font-size: 10px; text-anchor: middle; fill: #495057; }
+
+.support-symbol { fill: #868e96; stroke: #495057; stroke-width: 1; }
+.coil-wrap-graphic { fill: none; stroke: #adb5bd; stroke-width: 0.5; }
+.force-text { font-family: sans-serif; font-size: 11px; text-anchor: middle; }
+.force-text.red { fill: #d93025; font-weight: bold;}
+.force-text.blue { fill: #007bff; font-weight: bold;}
+.dim-text-force-diagram { font-family: sans-serif; font-size: 10px; fill: #343a40; text-anchor: middle;}
+
+.option-pass { color: #1e8e3e; font-weight: bold; }
+.option-fail { color: #d93025; }
+
+/* Graphic Element Styles */
+.sprocket-wheel { fill: #e9ecef; stroke: #495057; stroke-width: 1; }
+.sprocket-tooth { fill: #6c757d; }
+.chain-path { fill: none; stroke: #343a40; stroke-width: 6; stroke-dasharray: 6,4; stroke-linecap: round; }
+.chain-path-bg { fill: none; stroke: #adb5bd; stroke-width: 7; }
+.chain-pitch-circle { fill: none; stroke: #d93025; stroke-width: 0.5; stroke-dasharray: 4,2; }
+.chain-driveshaft { fill: #e9ecef; stroke: #495057; stroke-width: 2; }
+
+.shutter-axle-graphic { fill: #6c757d; stroke: #495057; stroke-width: 0.5; }
+.shutter-lath-graphic { fill: #e9ecef; stroke: #adb5bd; stroke-width: 0.5; }
+.shutter-bottomlath-graphic { fill: #ced4da; stroke: #495057; stroke-width: 0.5; }
+.wicket-door-graphic { fill: #a5d6a7; stroke: #388e3c; stroke-width: 1; }
+.shutter-vision-lath-graphic { fill: #a7d8f0; stroke: #6bafd2; stroke-width: 0.5; }
+.endlock-graphic { fill: #000000; }
+.wind-endlock-graphic { fill: #555555; } 
+.endplate-box-graphic {
+    fill: rgba(255, 193, 7, 0.2); stroke: #ffc107; stroke-width: 1; stroke-dasharray: 4, 2;
+}
+.axle-centerline-graphic { stroke: #d93025; stroke-width: 1; stroke-dasharray: 4, 2; }
+.dimension-line { stroke: #343a40; stroke-width: 1; }
+.leader-line { stroke: #343a40; stroke-width: 0.5; stroke-dasharray: 2,2; }
+.dimension-text { font-family: sans-serif; font-size: 5px; fill: #343a40; text-anchor: middle; }
+.large-dimension-text { font-family: sans-serif; font-size: 10px; fill: #343a40; text-anchor: middle; }
+.width-graphic-label { font-family: sans-serif; font-size: 14px; fill: #343a40; text-anchor: middle; }
+.width-graphic-value { font-family: sans-serif; font-size: 10px; fill: #555; text-anchor: middle; }
+.dimension-tick { stroke: #343a40; stroke-width: 1; }
+
+.sloping-graphic-container {
+     width: 100%; border: 1px solid #e9ecef; border-radius: 4px; background-color: #fff; margin-bottom: 2em;
+}
+
+.print-container { display: flex; gap: 10px; }
+#printButton, #dxfButton {
+    padding: 0.8em 1.5em; font-size: 0.9em; font-weight: 600; color: white;
+    border: none; border-radius: 5px; cursor: pointer;
+}
+#printButton { background-color: #007bff; }
+#printButton:hover { background-color: #0056b3; }
+#dxfButton { background-color: #28a745; }
+#dxfButton:hover { background-color: #218838; }
+
+/* Zoom Controls */
+.zoom-controls {
+    display: flex; gap: 10px; justify-content: center; margin-bottom: 10px; align-items: center;
+}
+.zoom-btn {
+    background: #e9ecef; border: 1px solid #ced4da; padding: 5px 15px; cursor: pointer; font-weight: bold; border-radius: 4px;
+}
+.zoom-btn:hover { background: #dee2e6; }
+
+/* Admin Page Styles */
+.admin-section {
+    margin-bottom: 2em; padding: 1.5em; border: 1px solid #dee2e6; border-radius: 6px;
+}
+.admin-section h3 {
+    margin-top: 0; border-bottom: 2px solid #007bff; padding-bottom: 0.5em;
+}
+.admin-section h4 {
+    margin-top: 1.5em; margin-bottom: 0.5em; color: #495057;
+}
+.admin-controls, .report-filter-container {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1em; margin-top: 1em;
+}
+.admin-control-item label {
+    font-weight: 500; display: flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.admin-button-group {
+    display: flex; gap: 1em; margin-bottom: 1.5em;
+}
+.admin-button-group button, #importCsvButton, #generateCsvButton {
+    padding: 0.5em 1em; font-size: 0.8em; font-weight: 500; color: #fff;
+    background-color: #6c757d; border: none; border-radius: 4px; cursor: pointer;
+}
+.admin-button-group button:hover, #importCsvButton:hover, #generateCsvButton:hover {
+    background-color: #5a6268;
+}
+#importCsvButton { background-color: #28a745; }
+#importCsvButton:hover { background-color: #218838; }
+#generateCsvButton { background-color: #007bff; font-size: 0.9em; padding: 0.8em 1.2em; }
+#generateCsvButton:hover { background-color: #0056b3; }
+
+.report-controls-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1em; margin-bottom: 1.5em;
+}
+.report-filter-container {
+     max-height: 200px; overflow-y: auto; padding: 1em; border: 1px solid #dee2e6; border-radius: 4px;
+}
+
+.shape-toggle {
+    display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden;
+}
+.shape-toggle input[type="radio"] { display: none; }
+.shape-toggle label {
+    flex: 1; text-align: center; padding: 0.8em; margin: 0; cursor: pointer;
+    background-color: #f8f9fa; color: #495057; transition: background-color 0.2s; font-weight: 500;
+}
+.shape-toggle input[type="radio"]:checked + label {
+    background-color: #007bff; color: white; font-weight: 600;
+}
+
+/* Ensure the summary is hidden on the live web screen */
+.print-only-section { display: none; }
+
+@media print {
+    body { font-family: Arial, sans-serif; background-color: #fff; padding: 0 !important; margin: 0 !important; }
+    @page { size: A4; margin: 15mm; }
+    
+    /* Show the Summary on Page 1 */
+    .print-only-section { display: block !important; margin-bottom: 30px; }
+    #print-header-summary { display: block !important; }
+
+    /* Hide Navigation and UI */
+    .tabs, .form-group, .form-row, .print-container, .zoom-controls, .calculation-explainer, 
+    hr, #import-status, #recommendation-box, #admin-content, #logo-image, 
+    button { 
+        display: none !important; 
+    }
+
+    .container { display: block; box-shadow: none; border: none; width: 100%; max-width: 100%; }
+    .content-area { padding: 0; border: none; }
+    .tab-pane { 
+        display: block !important; 
+        page-break-after: always; 
+        visibility: visible !important; 
+        margin-top: 20px;
+    }
+
+    body.hide-wicket-print #wicket-content { display: none !important; }
+    body.hide-slope-print #slope-content { display: none !important; }
+
+    .results { border: 1px solid #ccc; page-break-inside: avoid; padding: 15px; }
+    svg { width: 100% !important; max-height: 900px; page-break-inside: avoid; }
+    h1 { font-size: 20pt; text-align: center; }
+    h2 { font-size: 15pt; border-bottom: 2px solid #ccc; padding-bottom: 4px; margin-top: 1.5em; margin-bottom: 1em; }
+    
+    /* Ensure graphics expand on print */
+    #shutter-graphic-container, #width-graphic-container {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
