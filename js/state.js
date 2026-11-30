@@ -99,7 +99,6 @@ function switchTab(targetTabId) {
     }
 }
 
-// ZOOM LOGIC FOR INPUTS GRAPHIC
 let currentZoom = 100;
 function adjustZoom(amount) {
     currentZoom += amount;
@@ -115,7 +114,6 @@ function adjustZoom(amount) {
     if (zoomText) zoomText.innerText = currentZoom + "%";
 }
 
-// --- MAIN INPUT LISTENER ---
 [
     'width', 'widthType', 'guideType', 'additionalLength', 'height', 'heightType', 'friction',
     'motorMountingType', 'motorVoltageFilter', 'motorManufacturerFilter',
@@ -157,7 +155,6 @@ function adjustZoom(amount) {
     }
 });
 
-// --- MANUAL AXLE OVERRIDE LISTENER ---
 if (dom.axleType) {
     dom.axleType.addEventListener('change', (e) => {
         if (e.target.value !== "") {
@@ -167,7 +164,6 @@ if (dom.axleType) {
     });
 }
 
-// --- MANUAL ENDPLATE OVERRIDE LISTENER ---
 if (dom.endplateSelector) {
     dom.endplateSelector.addEventListener('change', (e) => {
         if (e.target.value !== "" && e.target.value !== null) {
@@ -177,7 +173,6 @@ if (dom.endplateSelector) {
     });
 }
 
-// --- MANUAL MOTOR / SAFETY BRAKE / WICKET LISTENERS ---
 if (dom.motorSelector) {
     dom.motorSelector.addEventListener('change', () => {
         if (typeof updateSelectedMotorInfo === 'function') updateSelectedMotorInfo();
@@ -193,4 +188,118 @@ if (dom.safetyBrakeSelector) {
 }
 
 if (dom.wicketDoorSelector) {
- 
+    dom.wicketDoorSelector.addEventListener('change', () => {
+        if (typeof updateSelectedWicketInfo === 'function') updateSelectedWicketInfo();
+    });
+}
+
+if (dom.isSlopingBottomLath) {
+    dom.isSlopingBottomLath.addEventListener('change', () => {
+        const showSlope = dom.isSlopingBottomLath.checked;
+        if (dom['slope-tab-btn']) {
+            dom['slope-tab-btn'].style.display = showSlope ? 'block' : 'none';
+        }
+        if (!showSlope && document.getElementById('slope-content').classList.contains('active')) {
+            switchTab('inputs-content');
+        }
+        updateAllCalculations();
+    });
+}
+
+if (dom.addVision) {
+    dom.addVision.addEventListener('change', () => {
+        dom['vision-slat-options'].style.display = dom.addVision.checked ? 'block' : 'none';
+        updateAllCalculations();
+    });
+}
+
+if (dom.printButton) {
+    dom.printButton.addEventListener('click', () => {
+        syncSummaryForPrint();
+        const wicketActive = dom.wicketDoorSelector.value !== "";
+        const slopeActive = dom.isSlopingBottomLath.checked;
+        document.body.classList.toggle('hide-wicket-print', !wicketActive);
+        document.body.classList.toggle('hide-slope-print', !slopeActive);
+        window.print();
+    });
+}
+
+if (dom.dxfButton) {
+    dom.dxfButton.addEventListener('click', () => {
+        downloadDXF();
+    });
+}
+
+if (document.getElementById('bimButton')) {
+    document.getElementById('bimButton').addEventListener('click', () => {
+        downloadIFC();
+    });
+}
+
+if (dom.importCsvButton) {
+    dom.importCsvButton.addEventListener('click', () => {
+        handleCsvImport();
+    });
+}
+
+function updatePrintStyles() {
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+        const tabButton = document.querySelector(`.tab-button[data-tab="${pane.id}"]`);
+        if (tabButton && tabButton.style.display === 'none') {
+            pane.classList.add('hide-in-print');
+        } else {
+            pane.classList.remove('hide-in-print');
+        }
+    });
+}
+
+function handleShapeChange() {
+    const collarGroup = dom['collar-size-group'];
+    collarGroup.style.display = (dom.useCollar && dom.useCollar.checked) ? 'block' : 'none';
+    userSelectedAxleIndex = null;
+    updateAllCalculations();
+}
+
+function checkPassword() {
+    const passwordInput = document.getElementById('page-password').value;
+    const errorMsg = document.getElementById('password-error');
+
+    if (passwordInput === "SWS321!$") {
+        document.getElementById('password-overlay').style.display = 'none';
+    } else {
+        errorMsg.style.display = 'block';
+    }
+}
+
+document.getElementById('page-password').addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        checkPassword();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateAllCalculations();
+});
+
+window.addEventListener('load', () => {
+    const excelFileUrl = 'https://raw.githubusercontent.com/rob-hyrons/SWS_logic_calculator/main/Calculation%20Data.xlsx';
+    const statusDiv = document.getElementById('import-status');
+    statusDiv.textContent = 'Loading data from repository...';
+    statusDiv.style.color = '#555';
+
+    fetch(excelFileUrl)
+        .then(response => {
+            if (!response.ok) { throw new Error(`Network response was not ok: ${response.statusText}`); }
+            return response.arrayBuffer();
+        })
+        .then(fileData => { processExcelFile(fileData); })
+        .catch(error => {
+            statusDiv.textContent = 'Failed to fetch the Excel file from the repository. Please check the console for details.';
+            statusDiv.style.color = 'red';
+            console.error('There has been a problem with the fetch operation:', error);
+        });
+
+    if (document.getElementById('exportJsonButton')) {
+        document.getElementById('exportJsonButton').addEventListener('click', exportConfigurationJson);
+    }
+});
