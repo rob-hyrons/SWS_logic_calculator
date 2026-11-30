@@ -301,5 +301,6 @@ window.addEventListener('load', () => {
 
     if (document.getElementById('exportJsonButton')) {
         document.getElementById('exportJsonButton').addEventListener('click', exportConfigurationJson);
+        
     }
 });
