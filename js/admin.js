@@ -199,11 +199,17 @@ async function generateCsvReport() {
                     techCache.set(cacheKey, sys);
                 }
 
+                const getMaxTorque = (m) => {
+                    const val = parseFloat(m['Torque (Nm) max']);
+                    return isNaN(val) ? Infinity : val;
+                };
                 const bestMotor = motorsList
-                    .filter(m => sys.torque >= (parseFloat(m['Torque (Nm) min']) || 0) &&
-                        sys.torque <= (parseFloat(m['Torque (Nm) max']) || Infinity))
-                    .sort((a, b) => (parseFloat(a['Torque (Nm) max']) || 0) - (parseFloat(b['Torque (Nm) max']) || 0))[0];
-
+                    .filter(m => sys.torque <= getMaxTorque(m))
+                    .sort((a, b) => {
+                        const diff = getMaxTorque(a) - getMaxTorque(b);
+                        if (diff !== 0) return diff;
+                        return (parseFloat(a['Torque (Nm) min']) || 0) - (parseFloat(b['Torque (Nm) min']) || 0);
+                    })[0];
                 if (bestMotor) {
                     row.push(bestMotor.Name);
                 } else {
