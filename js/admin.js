@@ -295,6 +295,59 @@ async function generateCsvReport() {
     statusDiv.style.color = 'green';
 }
 
+function calculateSystemHeadless(width, height, lath, bottomLath, endlock, isPC, useReverse, motorObj) {
+    const props = calculateCurtainPropertiesHeadless(lath, bottomLath, endlock, width, height, isPC);
+    const axleRes = findBestAxleHeadless(props.totalWeight, width + 20, lath, width);
+    const axle = axleRes.axleObj;
+
+    const lathThickness = parseFloat(lath['Thickness']) || 0;
+    const axleCoilDiameter = getEffectiveCoilDiameter(axle);
+    const collarSize = getActiveCollarSize();
+    const startDia = Math.max(axleCoilDiameter, collarSize);
+
+    const widthM = width / 1000;
+    const bLathWeight = widthM * (parseFloat(bottomLath['BLath weight / m length']) || 0);
+    const lathsWeight = props.torqueWeight - bLathWeight;
+
+    let heightLifted = 0;
+    let currentRollDiameter = startDia;
+    let maxTorqueFound = 0;
+    let halfRevs = 0;
+
+    while (heightLifted < props.travelHeight) {
+        let t = lathThickness;
+        if (useReverse && halfRevs < 4) t += 10;
+        const force = ((lathsWeight * (1 - heightLifted / props.travelHeight)) + bLathWeight) * 9.81;
+        const radiusM = ((currentRollDiameter + t) / 2) / 1000;
+        maxTorqueFound = Math.max(maxTorqueFound, force * radiusM);
+        heightLifted += (Math.PI * currentRollDiameter) / 2;
+        currentRollDiameter += t;
+        halfRevs++;
+        if (halfRevs > 500) break;
+    }
+
+    const frictionKey = Object.keys(lath).find(k => k.toLowerCase().trim() === 'friction %');
+    let totalFriction = frictionKey ? (parseFloat(lath[frictionKey]) || 0) : 10;
+
+    if (height >= 7000) totalFriction += 5;
+
+    if (motorObj) {
+        const usageKey = Object.keys(motorObj).find(k => k.toLowerCase().trim() === 'usage type');
+        const usage = usageKey ? (String(motorObj[usageKey])).toLowerCase() : '';
+        if (usage.includes('high') || usage.includes('hi ') || usage.includes('speed')) {
+            totalFriction += 5;
+        }
+    }
+
+    return {
+        torque: maxTorqueFound * (1 + totalFriction / 100),
+        weight: props.totalWeight,
+        axleName: axleRes.name,
+        deflection: axleRes.deflection,
+        revs: halfRevs / 2
+    };
+}
+
 function downloadCsv(data) {
     let csvContent = "data:text/csv;charset=utf-8,";
     data.forEach(function(rowArray) {
