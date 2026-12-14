@@ -179,7 +179,46 @@ async function generateCsvReport() {
 
     statusDiv.textContent = 'Generating motor grids...';
 
+    const appendMotorTable = (motorsList, mount, volt, mfr, usage, labelSuffix = '') => {
+        if (motorsList.length === 0) return;
+
+        fullCsvRows.push([`MOTOR CHART: ${mfr} | ${mount}${labelSuffix} | ${volt} | USAGE: ${usage}`]);
+        fullCsvRows.push(["Height \\ Width", ...widths]);
+
+        heights.forEach(h => {
+            const row = [h];
+            widths.forEach(w => {
+                const cacheKey = `${w}-${h}-${usage}`;
+                let sys;
+                if (techCache.has(cacheKey)) {
+                    sys = techCache.get(cacheKey);
+                } else {
+                    const activeLath = (w > switchWidth && secondaryLath) ? secondaryLath : primaryLath;
+                    const dummyMotor = { "Usage type": usage };
+                    sys = calculateSystemHeadless(w, h, activeLath, bottomLath, endlock, isPC, useReverse, dummyMotor);
+                    techCache.set(cacheKey, sys);
+                }
+
+                const bestMotor = motorsList
+                    .filter(m => sys.torque >= (parseFloat(m['Torque (Nm) min']) || 0) &&
+                        sys.torque <= (parseFloat(m['Torque (Nm) max']) || Infinity))
+                    .sort((a, b) => (parseFloat(a['Torque (Nm) max']) || 0) - (parseFloat(b['Torque (Nm) max']) || 0))[0];
+
+                if (bestMotor) {
+                    row.push(bestMotor.Name);
+                } else {
+                    row.push("---");
+                }
+            });
+            fullCsvRows.push(row);
+        });
+        fullCsvRows.push([]);
+        fullCsvRows.push([]);
+    };
+
     for (const mount of selectedMounts) {
+        const isTubular = String(mount).toLowerCase().includes('tubular');
+
         for (const volt of selectedVolts) {
             for (const mfr of selectedMfrs) {
                 for (const usage of selectedUsages) {
@@ -188,47 +227,30 @@ async function generateCsvReport() {
                         const voltKey = Object.keys(m).find(k => k.toLowerCase().trim() === 'voltage');
                         const mfrKey = Object.keys(m).find(k => k.toLowerCase().trim() === 'manufacturer');
                         const usageKey = Object.keys(m).find(k => k.toLowerCase().trim() === 'usage type');
+                        const mountKey = Object.keys(m).find(k => k.toLowerCase().trim() === 'mounting type');
                         const motorVoltages = String(m[voltKey] || '').split('/').map(v => v.trim());
 
-                        return m['Mounting type'] === mount &&
+                        return (mountKey ? m[mountKey] === mount : m['Mounting type'] === mount) &&
                             m[mfrKey] === mfr &&
                             m[usageKey] === usage &&
                             motorVoltages.includes(volt);
                     });
 
                     if (groupMotors.length > 0) {
-                        fullCsvRows.push([`MOTOR CHART: ${mfr} | ${mount} | ${volt} | USAGE: ${usage}`]);
-                        fullCsvRows.push(["Height \\ Width", ...widths]);
+                        if (isTubular) {
+                            const getManualOverrideVal = (m) => {
+                                const moKey = Object.keys(m).find(k => k.toLowerCase().trim() === 'manual override');
+                                return moKey ? String(m[moKey] || '').trim().toLowerCase() : '';
+                            };
 
-                        heights.forEach(h => {
-                            const row = [h];
-                            widths.forEach(w => {
-                                const cacheKey = `${w}-${h}-${usage}`;
-                                let sys;
-                                if (techCache.has(cacheKey)) {
-                                    sys = techCache.get(cacheKey);
-                                } else {
-                                    const activeLath = (w > switchWidth && secondaryLath) ? secondaryLath : primaryLath;
-                                    const dummyMotor = { "Usage type": usage };
-                                    sys = calculateSystemHeadless(w, h, activeLath, bottomLath, endlock, isPC, useReverse, dummyMotor);
-                                    techCache.set(cacheKey, sys);
-                                }
+                            const overrideMotors = groupMotors.filter(m => getManualOverrideVal(m) === 'yes');
+                            const nonOverrideMotors = groupMotors.filter(m => getManualOverrideVal(m) !== 'yes');
 
-                                const bestMotor = groupMotors
-                                    .filter(m => sys.torque >= (parseFloat(m['Torque (Nm) min']) || 0) &&
-                                        sys.torque <= (parseFloat(m['Torque (Nm) max']) || Infinity))
-                                    .sort((a, b) => (parseFloat(a['Torque (Nm) max']) || 0) - (parseFloat(b['Torque (Nm) max']) || 0))[0];
-
-                                if (bestMotor) {
-                                    row.push(bestMotor.Name);
-                                } else {
-                                    row.push("---");
-                                }
-                            });
-                            fullCsvRows.push(row);
-                        });
-                        fullCsvRows.push([]);
-                        fullCsvRows.push([]);
+                            appendMotorTable(overrideMotors, mount, volt, mfr, usage, ' (Manual Override)');
+                            appendMotorTable(nonOverrideMotors, mount, volt, mfr, usage, ' (Non-Override)');
+                        } else {
+                            appendMotorTable(groupMotors, mount, volt, mfr, usage);
+                        }
                     }
                 }
             }
@@ -271,59 +293,6 @@ async function generateCsvReport() {
     downloadCsv(fullCsvRows);
     statusDiv.textContent = 'Complete! CSV Downloaded.';
     statusDiv.style.color = 'green';
-}
-
-function calculateSystemHeadless(width, height, lath, bottomLath, endlock, isPC, useReverse, motorObj) {
-    const props = calculateCurtainPropertiesHeadless(lath, bottomLath, endlock, width, height, isPC);
-    const axleRes = findBestAxleHeadless(props.totalWeight, width + 20, lath, width);
-    const axle = axleRes.axleObj;
-
-    const lathThickness = parseFloat(lath['Thickness']) || 0;
-    const axleCoilDiameter = getEffectiveCoilDiameter(axle);
-    const collarSize = getActiveCollarSize();
-    const startDia = Math.max(axleCoilDiameter, collarSize);
-
-    const widthM = width / 1000;
-    const bLathWeight = widthM * (parseFloat(bottomLath['BLath weight / m length']) || 0);
-    const lathsWeight = props.torqueWeight - bLathWeight;
-
-    let heightLifted = 0;
-    let currentRollDiameter = startDia;
-    let maxTorqueFound = 0;
-    let halfRevs = 0;
-
-    while (heightLifted < props.travelHeight) {
-        let t = lathThickness;
-        if (useReverse && halfRevs < 4) t += 10;
-        const force = ((lathsWeight * (1 - heightLifted / props.travelHeight)) + bLathWeight) * 9.81;
-        const radiusM = ((currentRollDiameter + t) / 2) / 1000;
-        maxTorqueFound = Math.max(maxTorqueFound, force * radiusM);
-        heightLifted += (Math.PI * currentRollDiameter) / 2;
-        currentRollDiameter += t;
-        halfRevs++;
-        if (halfRevs > 500) break;
-    }
-
-    const frictionKey = Object.keys(lath).find(k => k.toLowerCase().trim() === 'friction %');
-    let totalFriction = frictionKey ? (parseFloat(lath[frictionKey]) || 0) : 10;
-
-    if (height >= 7000) totalFriction += 5;
-
-    if (motorObj) {
-        const usageKey = Object.keys(motorObj).find(k => k.toLowerCase().trim() === 'usage type');
-        const usage = usageKey ? (String(motorObj[usageKey])).toLowerCase() : '';
-        if (usage.includes('high') || usage.includes('hi ') || usage.includes('speed')) {
-            totalFriction += 5;
-        }
-    }
-
-    return {
-        torque: maxTorqueFound * (1 + totalFriction / 100),
-        weight: props.totalWeight,
-        axleName: axleRes.name,
-        deflection: axleRes.deflection,
-        revs: halfRevs / 2
-    };
 }
 
 function downloadCsv(data) {
