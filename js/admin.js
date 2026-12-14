@@ -355,15 +355,21 @@ function calculateSystemHeadless(width, height, lath, bottomLath, endlock, isPC,
 }
 
 function downloadCsv(data) {
-    let csvContent = "data:text/csv;charset=utf-8,";
+    let csvContent = "";
     data.forEach(function(rowArray) {
-        let row = rowArray.map(item => `"${String(item).replace(/"/g, '""')}"`).join(",");
+        let row = rowArray.map(item =>
+            `"${String(item).replace(/\u00A0/g, ' ').replace(/"/g, '""')}"`
+        ).join(",");
         csvContent += row + "\r\n";
     });
-    const encodedUri = encodeURI(csvContent);
+
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", url);
     link.setAttribute("download", "shutter_report.csv");
     document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 }
